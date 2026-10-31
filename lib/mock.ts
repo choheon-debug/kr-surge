@@ -90,3 +90,30 @@ export function mockDetail(date: string, code: string): Detail | null {
     history: { n: 3, next: -Math.round(r() * 80) / 10, week: -Math.round(r() * 150) / 10 },
   };
 }
+
+/** 예시 차트: 전날 종가에서 시작해 그날 종가로 끝나는 분봉 (상한가면 오후에 상한가에 붙는다) */
+export function mockBars(date: string, s: Stock, interval: "1m" | "5m" | "1d") {
+  const r = rng(`${date}${s.code}${interval}`), prev = s.price / (1 + s.rate / 100);
+  if (interval === "1d") {
+    const out = [];
+    let p = prev * 0.8;
+    for (let i = 120; i >= 0; i--) {
+      const t = new Date(`${date}T15:30:00+09:00`).getTime() - i * 86400_000;
+      if ([0, 6].includes(new Date(t).getUTCDay())) continue;
+      const c = i === 0 ? s.price : i === 1 ? prev : p * (1 + (r() - 0.5) * 0.06);
+      out.push({ t, o: p, h: Math.max(p, c) * (1 + r() * 0.02), l: Math.min(p, c) * (1 - r() * 0.02), c, v: Math.round(1e5 + r() * 1e6 * (i < 2 ? 20 : 1)) });
+      p = c;
+    }
+    return out;
+  }
+  const step = interval === "1m" ? 1 : 5, n = 390 / step, out = [];
+  let p = prev;
+  for (let i = 0; i < n; i++) {
+    const t = new Date(`${date}T09:00:00+09:00`).getTime() + i * step * 60_000, frac = i / (n - 1);
+    const target = prev + (s.price - prev) * Math.min(1, frac * (s.limit ? 1.6 : 1));
+    const c = i === n - 1 ? s.price : Math.min(s.limit ? s.price : Infinity, target * (1 + (r() - 0.5) * 0.02));
+    out.push({ t, o: p, h: Math.max(p, c) * (1 + r() * 0.006), l: Math.min(p, c) * (1 - r() * 0.006), c, v: Math.round((1 - frac * 0.7) * (2e4 + r() * 2e5)) });
+    p = c;
+  }
+  return out.map(b => ({ ...b, h: s.limit ? Math.min(b.h, s.price) : b.h }));
+}

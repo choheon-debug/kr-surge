@@ -28,3 +28,5 @@ export type Detail = {
   history: { n: number; next: number; week: number } | null;
   mock: boolean;
 };
+
+export type Bar = { t: number; o: number; h: number; l: number; c: number; v: number };

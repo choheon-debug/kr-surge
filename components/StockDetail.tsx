@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { krw, prettyDate, signed } from "@/lib/time";
 import type { Detail, Stock } from "@/lib/types";
+import Chart from "./Chart";
 
 type Props = { date: string; stock: Stock; onBack: () => void; watched: boolean; onWatch: () => void; onAsk: () => void };
 
@@ -37,6 +38,7 @@ export default function StockDetail({ date, stock: s, onBack, watched, onWatch, 
           ].map(([k, v]) => <div key={k} className="flex justify-between gap-3 border-t border-[var(--line)] py-1.5 first:border-0"><span className="shrink-0 muted">{k}</span><b className="text-right">{v}</b></div>)}
         </div>}
       </section>
+      <Chart code={s.code} market={s.market} date={date} />
       {err && <p className="card mb-3 text-sm text-[var(--red)]">{err}</p>}
       {!d && !err && <p className="card mb-3 text-center muted">분석 불러오는 중…</p>}
       {d && <>
