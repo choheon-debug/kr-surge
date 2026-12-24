@@ -8,9 +8,9 @@ import type { Day } from "@/lib/types";
 
 const EXAMPLES = ["오늘 상한가 중 이유가 확인 안 된 종목은?", "CB 전환 물량이 뭐야? 왜 위험해?", "투자경고 종목은 뭐가 달라져?", "에코프로 오늘 왜 올랐어?"];
 
-type Props = { date: string; day: Day | null; goSurge: () => void; preset?: string; clearPreset?: () => void };
+type Props = { date: string; day: Day | null; journal?: string; goSurge: () => void; preset?: string; clearPreset?: () => void };
 
-export default function Chat({ date, day, goSurge, preset, clearPreset }: Props) {
+export default function Chat({ date, day, journal, goSurge, preset, clearPreset }: Props) {
   const [msgs, setMsgs] = useStored<ChatMsg[]>("kr.chat", []);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export default function Chat({ date, day, goSurge, preset, clearPreset }: Props)
     setText(""); setBusy(true); setErr(""); setStatus("");
     let answer = "";
     try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, messages: history.slice(-12) }) });
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, journal: journal || undefined, messages: history.slice(-12) }) });
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => null))?.error || "질문을 보내지 못했어요");
       const reader = res.body.getReader(), dec = new TextDecoder();
       let buf = "";
@@ -55,7 +55,7 @@ export default function Chat({ date, day, goSurge, preset, clearPreset }: Props)
   return (
     <div className="space-y-3">
       <section className="card flex items-center justify-between gap-2 text-sm">
-        <span><b>{prettyDate(date)}</b> 급등주 {day?.stocks.length ?? 0}종목 기준{day?.mock ? <span className="muted"> (예시라 AI에게는 안 보내요)</span> : ""}</span>
+        <span><b>{prettyDate(date)}</b> 급등주 {day?.stocks.length ?? 0}종목 기준{journal ? <span className="muted"> · 내 매매일지 함께</span> : ""}</span>
         <button className="shrink-0 font-bold text-[var(--acc)]" onClick={goSurge}>날짜 바꾸기</button>
       </section>
 

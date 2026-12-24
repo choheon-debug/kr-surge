@@ -1,10 +1,10 @@
 "use client";
-// 📈 차트: 1분 / 5분 / 일봉 캔들 (한국 시간). 빨강 오름 · 파랑 내림. 실제 종목은 Yahoo, 예시 종목은 예시 봉
+// 📈 차트: 1분 / 5분 / 일봉 캔들 (한국 시간). 빨강 오름 · 파랑 내림. 네이버 증권 시세
 import { useEffect, useState } from "react";
 import { kstDate as etDate, kstHm as etHm } from "@/lib/time";
 import type { Bar, Market } from "@/lib/types";
 
-type Data = { bars: Bar[]; prevClose: number | null; mock: boolean };
+type Data = { bars: Bar[]; prevClose?: number | null };
 
 export default function Chart({ code, market, date }: { code: string; market: Market; date: string }) {
   const [i, setI] = useState<"1m" | "5m" | "1d">("5m");
@@ -62,7 +62,7 @@ export default function Chart({ code, market, date }: { code: string; market: Ma
       {!loading && err && <p className="py-8 text-center text-sm muted">{err}</p>}
       {!loading && body}
       {pick ? <p className="num text-xs">{i === "1d" ? etDate(pick.t) : etHm(pick.t)} · 시 {Math.round(pick.o).toLocaleString()} · 고 {Math.round(pick.h).toLocaleString()} · 저 {Math.round(pick.l).toLocaleString()} · 종 <b>{Math.round(pick.c).toLocaleString()}</b> · 거래량 {pick.v.toLocaleString()}</p>
-        : <p className="text-xs muted">점선 = 전날 종가 · 손가락으로 대면 값이 보여요{d?.mock ? " · 🧪 예시 차트" : " · Yahoo 시세 (지연될 수 있음)"}</p>}
+        : <p className="text-xs muted">점선 = 전날 종가 · 손가락으로 대면 값이 보여요{" · 네이버 증권 시세"}</p>}
     </section>
   );
 }

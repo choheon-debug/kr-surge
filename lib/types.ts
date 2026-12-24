@@ -1,32 +1,29 @@
 // 급등주 자료 형태
 export type Market = "코스피" | "코스닥";
-export type Warn = "투자주의" | "투자경고" | "투자위험" | "단기과열" | "관리종목" | "CB 전환 물량";
-export type ReasonKind = "공시" | "뉴스" | "테마" | "불명";
 
 export type Stock = {
-  code: string; name: string; market: Market; sector: string;
-  price: number; change: number; rate: number;      // 등락률 %
-  limit: boolean;                                   // 상한가
+  code: string; name: string; market: Market;
+  price: number; change: number; rate: number;      // 종가(장중엔 지금 값)·전일 대비·등락률 %
+  limit: boolean;                                   // 상한가 (+29.5% 이상)
+  newly: boolean;                                   // 신규상장 첫날 (가격제한폭이 달라 +30%를 넘을 수 있음)
   tradeValue: number;                               // 거래대금 (억)
-  volRatio: number;                                 // 전일 대비 거래량 증가율 %
+  volRatio: number | null;                          // 전일 대비 거래량 증가율 %
   marketCap: number;                                // 시가총액 (억)
-  themes: string[]; warns: Warn[];
-  reason: { kind: ReasonKind; text: string };
+  est?: boolean;                                    // 거래대금을 종가×거래량으로 어림한 기록
+  halted: boolean;                                  // 지금 거래정지
   after?: { next: number | null; now: number | null };   // 지난 날짜: 다음 거래일 등락률, 오늘까지 등락률
 };
 
-export type Day = { date: string; stocks: Stock[]; live: boolean; asOf: string; mock: boolean };
+export type Day = { date: string; stocks: Stock[]; live: boolean; asOf: string; note?: string };
 
 export type Detail = {
-  stock: Stock;
-  rank: string; range52: [number, number]; foreign: number; industry: string; country: string; at: string;
-  reasonText: string; reasonBadge: "호재 공시" | "뉴스" | "테마" | "이유 불명";
-  disclosures: { title: string; date: string; url?: string }[];
-  news: { title: string; source: string; date: string; tone: "긍정" | "부정" | "중립"; url?: string }[];
-  flows: { foreign: number; inst: number; person: number } | null;   // 억
-  risks: { label: string; value: string; level: "ok" | "mid" | "bad" }[];
-  history: { n: number; next: number; week: number } | null;
-  mock: boolean;
+  stock: Stock | null;
+  name: string; market: Market; newly: boolean; halted: boolean; tradeState: string;
+  facts: { cap: string; foreign: string; per: string; pbr: string; high52: number; low52: number; target: number | null };
+  flows: { date: string; foreign: number; inst: number; person: number; close: number }[];
+  news: { title: string; source: string; at: string; url: string; body: string }[];
+  disclosures: { title: string; at: string; url: string }[];
+  history: { n: number; next: number | null; week: number | null; list: { date: string; rate: number; next: number | null }[] } | null;
 };
 
 export type Bar = { t: number; o: number; h: number; l: number; c: number; v: number };
