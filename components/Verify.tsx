@@ -1,5 +1,5 @@
 "use client";
-// 📊 검증: 급등주를 다음 날까지 들고 있었다면 (최근 30거래일, 종류별). 모아 둔 실제 기록으로 계산
+// 📊 검증: 상한가 종목을 다음 날까지 들고 있었다면 (최근 30거래일, 종류별). 모아 둔 실제 기록으로 계산
 import { useEffect, useState } from "react";
 import { prettyDate, signed } from "@/lib/time";
 
@@ -15,7 +15,7 @@ export default function Verify() {
   return (
     <div className="space-y-3">
       <section className="card">
-        <b>급등한 날 종가에 사서 다음 날 종가에 팔았다면</b>
+        <b>상한가 날 종가에 사서 다음 날 종가에 팔았다면</b>
         <p className="text-xs muted">{prettyDate(v.from)} ~ {prettyDate(v.to)} · 최근 30거래일 · 수수료·세금 빼기 전</p>
         <table className="mt-2 w-full text-center text-sm num [&_td]:border-t [&_td]:border-[var(--line)] [&_td]:py-1.5 [&_td:first-child]:text-left">
           <thead><tr className="text-xs muted"><th className="text-left font-bold">종류</th><th className="font-bold">개수</th><th className="font-bold">다음 날 평균</th><th className="font-bold">오른 비율</th></tr></thead>
@@ -28,7 +28,7 @@ export default function Verify() {
       <section className="card">
         <b>최근 기록</b>
         {v.recent.map((r, i) => <div key={i} className="flex justify-between border-t border-[var(--line)] py-1.5 text-sm first-of-type:border-0">
-          <span>{r.name} <span className="text-xs muted">{r.date.slice(5).replace("-", "/")} {r.limit ? "상한가" : `+${r.rate.toFixed(0)}%`}</span></span>
+          <span>{r.name} <span className="text-xs muted">{r.date.slice(5).replace("-", "/")} 상한가</span></span>
           <b className={r.next < 0 ? "dn" : "up"}>다음 날 {signed(r.next)}</b></div>)}
       </section>
       <p className="card !bg-[var(--amber2)] text-sm text-[#7a5413]">지난 결과일 뿐 앞날을 알려 주지 않아요. 2026년 6월부터 모은 기록이고, 그 사이 상장폐지된 종목은 빠져 있어요.</p>

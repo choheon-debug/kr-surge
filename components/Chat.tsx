@@ -1,5 +1,5 @@
 "use client";
-// 💬 질문: 고른 날짜의 급등주를 바탕으로 AI가 공시·뉴스를 검색해 쉬운 말로 답한다 (예측·매수 권유는 안 함)
+// 💬 질문: 고른 날짜의 상한가 종목을 바탕으로 AI가 공시·뉴스를 검색해 쉬운 말로 답한다 (예측·매수 권유는 안 함)
 import { useEffect, useRef, useState } from "react";
 import { useStored } from "@/lib/store";
 import { prettyDate } from "@/lib/time";
@@ -55,7 +55,7 @@ export default function Chat({ date, day, journal, goSurge, preset, clearPreset 
   return (
     <div className="space-y-3">
       <section className="card flex items-center justify-between gap-2 text-sm">
-        <span><b>{prettyDate(date)}</b> 급등주 {day?.stocks.length ?? 0}종목 기준{journal ? <span className="muted"> · 내 매매일지 함께</span> : ""}</span>
+        <span><b>{prettyDate(date)}</b> 상한가 {day?.stocks.length ?? 0}종목 기준{journal ? <span className="muted"> · 내 매매일지 함께</span> : ""}</span>
         <button className="shrink-0 font-bold text-[var(--acc)]" onClick={goSurge}>날짜 바꾸기</button>
       </section>
 

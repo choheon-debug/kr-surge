@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       const send = (o: object) => c.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
       let n = 0;
       try {
-        const ctx = d.stocks.length ? `[${date} +15% 이상 급등 ${d.stocks.length}종목]\n${d.stocks.slice(0, 40).map((s, i) => `${i + 1}. ${s.name}(${s.code}, ${s.market}) ${s.limit ? "상한가 " : ""}+${s.rate}% · 거래대금 ${s.tradeValue}억${s.after?.next != null ? ` · 다음 날 ${s.after.next}%` : ""}`).join("\n")}` : `[${date}] 앱에 급등주 기록 없음`;
+        const ctx = d.stocks.length ? `[${date} 상한가 ${d.stocks.length}종목]\n${d.stocks.slice(0, 40).map((s, i) => `${i + 1}. ${s.name}(${s.code}, ${s.market}) ${s.limit ? "상한가 " : ""}+${s.rate}% · 거래대금 ${s.tradeValue}억${s.after?.next != null ? ` · 다음 날 ${s.after.next}%` : ""}`).join("\n")}` : `[${date}] 앱에 상한가 기록 없음`;
         await chat(journal ? `${ctx}\n${journal}\n(사용자가 자기 매매를 물으면 이 일지로 답하고, 숫자는 일지에 있는 것만 쓴다. 습관·위험을 알려 주되 매수·매도를 권하지 않는다.)` : ctx, messages, text => send({ type: "text", text }), () => send({ type: "status", text: `공시·뉴스 검색 중… (${++n}회)` }));
         send({ type: "done" });
       } catch (e) { send({ type: "error", message: e instanceof ClaudeError ? e.message : "답변 중 문제가 생겼어요." }); }

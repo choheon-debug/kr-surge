@@ -127,8 +127,8 @@ export default function StockDetail({ date, pick, onBack, watched, onWatch, onAs
         {flowDay && <section className="card mb-3"><div className="flex items-baseline justify-between"><b>👥 수급 (순매수)</b><span className="text-xs muted">{prettyDate(flowDay.date)} · 금액은 어림</span></div>
           <div className="mt-1 grid grid-cols-3 text-center text-sm">{([["외국인", flowDay.foreign], ["기관", flowDay.inst], ["개인", flowDay.person]] as const).map(([k, v]) =>
             <div key={k}><div className="text-xs muted">{k}</div><b className={`num ${v > 0 ? "up" : v < 0 ? "dn" : ""}`}>{qtyEok(v, flowDay.close)}</b><div className="text-[0.65rem] muted">{v > 0 ? "+" : ""}{v.toLocaleString()}주</div></div>)}</div></section>}
-        {d.history && <section className="card mb-3"><b>📈 이 종목 과거 급등 뒤</b>
-          <div className="mt-1 flex justify-between text-sm"><span className="muted">최근 7개월 (이 날 말고) +15% {d.history.n}번 평균</span>
+        {d.history && <section className="card mb-3"><b>📈 이 종목 과거 상한가 뒤</b>
+          <div className="mt-1 flex justify-between text-sm"><span className="muted">최근 7개월 (이 날 말고) 상한가 {d.history.n}번 평균</span>
             <span>다음 날 <b className={(d.history.next ?? 0) < 0 ? "dn" : "up"}>{d.history.next == null ? "–" : signed(d.history.next)}</b> · 1주 뒤 <b className={(d.history.week ?? 0) < 0 ? "dn" : "up"}>{d.history.week == null ? "–" : signed(d.history.week)}</b></span></div>
           {d.history.list.map(x => <div key={x.date} className="flex justify-between border-t border-[var(--line)] py-1 text-xs first-of-type:mt-1"><span className="muted">{prettyDate(x.date)} +{x.rate.toFixed(1)}%</span><b className={(x.next ?? 0) < 0 ? "dn" : "up"}>다음 날 {x.next == null ? "–" : signed(x.next)}</b></div>)}
         </section>}

@@ -1,5 +1,5 @@
 "use client";
-// 달력: 날짜 칸에 점 + 급등 종목 수. 빨간 점 = 상한가 있음. 주말·공휴일은 휴장
+// 달력: 날짜 칸에 점 + 상한가 종목 수. 주말·공휴일은 휴장
 import { isHoliday, todayKst } from "@/lib/time";
 import type { Counts } from "./App";
 
@@ -37,7 +37,7 @@ export default function Calendar({ month, setMonth, date, setDate, counts }: Pro
           );
         })}
       </div>
-      <p className="mt-2 text-xs muted">숫자 = +15% 넘게 오른 종목 수 · <span className="up">●</span> 상한가 있음 · 주말·공휴일 휴장</p>
+      <p className="mt-2 text-xs muted">숫자 = 그날 상한가 종목 수 · 주말·공휴일 휴장</p>
     </section>
   );
 }

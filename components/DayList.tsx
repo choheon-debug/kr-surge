@@ -1,16 +1,16 @@
 "use client";
-// 그날 급등주 목록: 상한가 / +15% 이상 / 거래대금 급증. 지난 날짜는 "그 뒤" 결과까지
+// 그날 상한가 종목: 오른 순 / 거래대금 많은 순 / 시총 작은 순. 지난 날짜는 "그 뒤" 결과까지
 import { useState } from "react";
 import { isTradingDay, krw, prettyDate, signed, todayKst } from "@/lib/time";
 import type { Day, Stock } from "@/lib/types";
 
 type Props = { date: string; day: Day | null; loading: boolean; err: string; onOpen: (s: Stock) => void };
-const FILTERS = ["상한가", "+15% 이상", "거래대금 많은 순"] as const;
+const FILTERS = ["상한가 전체", "거래대금 많은 순", "시총 작은 순"] as const;
 
 export default function DayList({ date, day, loading, err, onOpen }: Props) {
-  const [f, setF] = useState<(typeof FILTERS)[number]>("+15% 이상");
+  const [f, setF] = useState<(typeof FILTERS)[number]>("상한가 전체");
   const all = day?.stocks ?? [];
-  const list = f === "상한가" ? all.filter(s => s.limit) : f === "거래대금 많은 순" ? [...all].sort((a, b) => b.tradeValue - a.tradeValue) : all;
+  const list = f === "거래대금 많은 순" ? [...all].sort((a, b) => b.tradeValue - a.tradeValue) : f === "시총 작은 순" ? [...all].sort((a, b) => (a.marketCap || 1e9) - (b.marketCap || 1e9)) : all;
   const past = date < todayKst();
   const withNext = all.filter(s => s.after?.next != null);
   const avgNext = withNext.length ? withNext.reduce((a, s) => a + s.after!.next!, 0) / withNext.length : null;
@@ -19,16 +19,16 @@ export default function DayList({ date, day, loading, err, onOpen }: Props) {
     <section>
       <div className="mx-1 mb-2 mt-4 flex items-baseline justify-between">
         <h2 className="text-lg font-extrabold">{prettyDate(date)}</h2>
-        <span className="text-xs muted">{day ? `${all.length}종목 · 상한가 ${all.filter(s => s.limit).length}` : ""}</span>
+        <span className="text-xs muted">{day ? `상한가 ${all.length}종목` : ""}</span>
       </div>
-      {loading && <p className="card text-center muted">급등주를 불러오는 중…</p>}
+      {loading && <p className="card text-center muted">상한가 종목을 불러오는 중…</p>}
       {err && <p className="card text-sm text-[var(--red)]">{err}</p>}
-      {day && !all.length && <p className="card text-center muted">{!isTradingDay(date) ? "휴장일이에요." : date > todayKst() ? "아직 오지 않은 날이에요." : day.note || "+15% 넘게 오른 종목이 없어요."}</p>}
+      {day && !all.length && <p className="card text-center muted">{!isTradingDay(date) ? "휴장일이에요." : date > todayKst() ? "아직 오지 않은 날이에요." : day.note || "상한가 종목이 없어요."}</p>}
 
       {!!all.length && <>
         <div className="mb-2 flex gap-1.5 overflow-x-auto">
           {FILTERS.map(x => <button key={x} onClick={() => setF(x)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold ${f === x ? "bg-[var(--acc)] text-white" : "bg-white muted"}`}>
-            {x}{x === "상한가" ? ` ${all.filter(s => s.limit).length}` : x === "+15% 이상" ? ` ${all.length}` : ""}</button>)}
+            {x}{x === "상한가 전체" ? ` ${all.length}` : ""}</button>)}
         </div>
         <div className="mx-1 mb-2 flex justify-between text-xs muted">
           <span>{day!.live ? <><b className="up">● 장중</b> {day!.asOf} 기준 · 네이버 증권</> : "장 마감 기준 (15:30)"}</span>
@@ -36,7 +36,7 @@ export default function DayList({ date, day, loading, err, onOpen }: Props) {
         </div>
         {past && avgNext != null && (
           <div className="card mb-2.5 !bg-[var(--acc2)]">
-            <b>📊 이 날 급등주, 다음 날엔?</b>
+            <b>📊 이 날 상한가, 다음 날엔?</b>
             <div className="mt-1 flex justify-between text-sm"><span className="muted">다음 날 평균</span><b className={avgNext < 0 ? "dn" : "up"}>{signed(avgNext)}</b></div>
             <div className="flex justify-between text-sm"><span className="muted">다음 날 오른 종목</span><b>{withNext.length}개 중 {withNext.filter(s => s.after!.next! > 0).length}개</b></div>
           </div>

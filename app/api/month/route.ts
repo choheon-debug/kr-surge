@@ -1,4 +1,4 @@
-// GET /api/month?m=2026-10 → 날짜별 급등 종목 수 (+15% 이상)·상한가 수
+// GET /api/month?m=2026-10 → 날짜별 상한가 종목 수
 import { monthCounts } from "@/lib/data";
 
 export async function GET(req: Request) {

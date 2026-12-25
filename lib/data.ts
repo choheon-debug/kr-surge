@@ -1,4 +1,4 @@
-// 자료 묶기: 오늘은 네이버 상승 순위(장중 30초), 지난 날짜는 모아 둔 기록(data/days) + 지금 가격으로 "그 뒤"
+// 자료 묶기: 그날 상한가 종목만. 오늘은 네이버 상승 순위(장중 30초), 지난 날짜는 모아 둔 기록(data/days, +15% 이상을 모아 둠) + 지금 가격으로 "그 뒤"
 import { dayBars, info, quotes, upToday } from "./naver";
 import { month, pastSurges, toStock } from "./history";
 import { addDays, isTradingDay, kstDate, kstHm, lastTradingDay, marketOpen, shiftTradingDay, todayKst } from "./time";
@@ -14,11 +14,11 @@ export async function day(date: string): Promise<Day> {
   if (date === lastTradingDay()) {
     // 가장 최근 거래일: 네이버 상승 순위 (장중엔 30초마다 새로)
     const up = await upToday();
-    if (up && up.date === date) return { date, stocks: up.stocks, live: date === today && marketOpen(), asOf: date === today && marketOpen() ? kstHm(Date.now()) : "15:30" };
+    if (up && up.date === date) return { date, stocks: up.stocks.filter(s => s.limit), live: date === today && marketOpen(), asOf: date === today && marketOpen() ? kstHm(Date.now()) : "15:30" };
   }
   const rec = (await month(date.slice(0, 7)))[date];
   if (!rec) return { date, stocks: [], live: false, asOf: "15:30", note: date < "2026-06-01" ? "2026년 6월부터 기록이 있어요." : "이 날 기록을 아직 모으지 못했어요." };
-  const stocks = rec.map(toStock);
+  const stocks = rec.filter(x => x.lim).map(toStock);
   // 그 뒤: 지금 가격 (다음 날 결과가 비었고 다음 거래일이 오늘이면 오늘 등락률)
   const q = await quotes(stocks.slice(0, 60).map(s => s.code));
   const nextIsToday = shiftTradingDay(date, 1) === lastTradingDay();
@@ -32,12 +32,12 @@ export async function day(date: string): Promise<Day> {
   return { date, stocks, live: false, asOf: "15:30" };
 }
 
-/** 달력: 날짜별 급등 종목 수·상한가 수 */
+/** 달력: 날짜별 상한가 수 */
 export async function monthCounts(m: string) {
   const o = await month(m), out: Record<string, { n: number; limit: number }> = {};
-  for (const [d, l] of Object.entries(o)) out[d] = { n: l.length, limit: l.filter(x => x.lim).length };
+  for (const [d, l] of Object.entries(o)) out[d] = { n: l.filter(x => x.lim).length, limit: l.filter(x => x.lim).length };
   const t = lastTradingDay();
-  if (t.startsWith(m) && !out[t]) { const up = await upToday(); if (up?.date === t) out[t] = { n: up.stocks.length, limit: up.stocks.filter(s => s.limit).length }; }
+  if (t.startsWith(m) && !out[t]) { const up = await upToday(); if (up?.date === t) out[t] = { n: up.stocks.filter(s => s.limit).length, limit: up.stocks.filter(s => s.limit).length }; }
   return { counts: out };
 }
 
@@ -62,7 +62,7 @@ export async function rowFor(code: string, date: string): Promise<Stock | null> 
 export async function detail(date: string, code: string): Promise<Detail | null> {
   const months = Array.from({ length: 7 }, (_, i) => kstDate(new Date(`${todayKst().slice(0, 7)}-15T12:00:00+09:00`).getTime() - i * 30.4 * 86400_000).slice(0, 7));
   const [stock, inf, all] = await Promise.all([rowFor(code, date), info(code), pastSurges(code, [...new Set(months)])]);
-  const past = all.filter(p => p.date !== date);
+  const past = all.filter(p => p.date !== date && p.lim);
   if (!inf) return null;
   let history: Detail["history"] = null;
   if (past.length) {
@@ -79,14 +79,14 @@ export async function detail(date: string, code: string): Promise<Detail | null>
   return { stock, ...inf, history };
 }
 
-/** 📊 검증: 최근 30거래일 급등주를 다음 날 샀다면 */
+/** 📊 검증: 최근 30거래일 상한가 종목을 다음 날까지 들고 있었다면 */
 export async function verify() {
   const t = lastTradingDay(), days: string[] = [];
   let d = t;
   while (days.length < 31) { days.unshift(d); d = shiftTradingDay(d, -1); }
   const ms = [...new Set(days.map(x => x.slice(0, 7)))];
   const all = (await Promise.all(ms.map(month))).flatMap(o => Object.entries(o)).filter(([x]) => days.includes(x) && x < t)
-    .flatMap(([x, l]) => l.map(s => ({ ...s, date: x }))).filter(s => s.next != null);
+    .flatMap(([x, l]) => l.map(s => ({ ...s, date: x }))).filter(s => s.lim && s.next != null);
   const group = (name: string, l: typeof all) => ({
     name, n: l.length,
     next: l.length ? Math.round((l.reduce((a, s) => a + s.next!, 0) / l.length) * 10) / 10 : 0,
@@ -96,7 +96,7 @@ export async function verify() {
   return {
     from: days[0], to: shiftTradingDay(t, -1),
     groups: [
-      group("+15% 이상 전체", all), group("상한가", all.filter(s => s.lim)), group("+15~29%", all.filter(s => !s.lim)),
+      group("상한가 전체", all),
       group("코스피", all.filter(s => s.m === "코스피")), group("코스닥", all.filter(s => s.m === "코스닥")),
       group("거래대금 100억 이상", all.filter(s => s.tv >= 100)), group("거래대금 10억 미만", all.filter(s => s.tv < 10)),
       group("시총 500억 미만", all.filter(s => s.cap && s.cap < 500)),

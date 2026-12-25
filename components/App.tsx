@@ -1,5 +1,5 @@
 "use client";
-// 한국 급등주·매매일지: 📅 급등(달력 → 그날 +15% 급등주) · 💬 질문 · 📒 일지(달력·보유·통계·복기) · 📊 검증
+// 한국 상한가·매매일지: 📅 상한가(달력 → 그날 상한가 종목) · 💬 질문 · 📒 일지(달력·보유·통계·복기) · 📊 검증
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStored } from "@/lib/store";
 import { lastTradingDay, marketOpen, todayKst } from "@/lib/time";
@@ -51,7 +51,7 @@ export default function App() {
       try { j = JSON.parse(txt); } catch { throw new Error(r.status === 504 ? "서버 응답이 너무 늦어요. 잠시 뒤 다시 눌러 주세요." : `서버 오류예요 (${r.status}). 잠시 뒤 다시 해 주세요.`); }
       if (!r.ok) throw new Error((j as unknown as { error: string }).error);
       setDay(j);
-    }).catch(e => setErr(e.message || "급등주를 불러오지 못했어요.")).finally(() => setLoading(false));
+    }).catch(e => setErr(e.message || "상한가 종목을 불러오지 못했어요.")).finally(() => setLoading(false));
   }, [date]);
   useEffect(() => { loadDay(); }, [loadDay]);
   // 장중 오늘은 30초마다 새로고침
@@ -97,9 +97,9 @@ export default function App() {
 
   return (
     <main className="mx-auto max-w-xl px-4 pb-16 pt-[max(env(safe-area-inset-top),1rem)]">
-      <h1 className="mb-3 mt-1 text-2xl font-extrabold">🇰🇷 급등주·매매일지</h1>
+      <h1 className="mb-3 mt-1 text-2xl font-extrabold">🇰🇷 상한가·매매일지</h1>
       <div className="card mb-3 grid grid-cols-4 gap-1 !rounded-full !p-1">
-        {([["surge", "📅 급등"], ["chat", "💬 질문"], ["journal", "📒 일지"], ["verify", "📊 검증"]] as const).map(([k, l]) => (
+        {([["surge", "📅 상한가"], ["chat", "💬 질문"], ["journal", "📒 일지"], ["verify", "📊 검증"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={`rounded-full py-2 text-[0.85rem] font-bold ${tab === k ? "bg-[var(--acc)] text-white" : "muted"}`}>{l}</button>
         ))}
       </div>
@@ -119,7 +119,7 @@ export default function App() {
       {tab === "verify" && <Verify />}
 
       <footer className="mt-8 border-t border-[var(--line)] pt-4 text-xs leading-relaxed muted">
-        시세는 네이버 증권 자료이며 늦거나 틀릴 수 있어요. 이 앱의 정보는 참고 자료이며 투자 권유가 아닙니다. 급등주는 다음 날 크게 떨어지는 경우가 많습니다. 모든 투자 판단과 책임은 본인에게 있습니다.
+        시세는 네이버 증권 자료이며 늦거나 틀릴 수 있어요. 이 앱의 정보는 참고 자료이며 투자 권유가 아닙니다. 상한가 종목은 다음 날 크게 떨어지는 경우가 많습니다. 모든 투자 판단과 책임은 본인에게 있습니다.
       </footer>
       {toast && <Toast text={toast} />}
     </main>

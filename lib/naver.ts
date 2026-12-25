@@ -10,7 +10,7 @@ export const MIN_RATE = 15;
 type ListStock = { itemCode: string; stockName: string; stockEndType: string; compareToPreviousPrice?: { name: string }; closePrice: string; compareToPreviousClosePrice: string; fluctuationsRatio: string;
   accumulatedTradingVolume: string; accumulatedTradingValue: string; marketValue: string; localTradedAt: string; tradeStopType?: { name: string } };
 
-/** 오늘(가장 최근 거래일) +15% 이상 종목. 30초 저장 */
+/** 오늘(가장 최근 거래일) +15% 이상 종목 (앱은 이 중 상한가만 보여 줌). 30초 저장 */
 let upCache: { at: number; v: { date: string; stocks: Stock[] } } | null = null;
 export async function upToday(): Promise<{ date: string; stocks: Stock[] } | null> {
   if (upCache && Date.now() - upCache.at < 30_000) return upCache.v;
